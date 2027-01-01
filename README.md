@@ -111,6 +111,46 @@ The build process will:
 
 *Oregon Trail running on Mini vMac - Classic Mac software in action!*
 
+## Optional DaynaPORT networking (Mac Plus)
+
+After the normal setup step, run these commands to build a second app with
+a DaynaPORT SCSI/Link Ethernet adapter at SCSI ID 4.
+
+```sh
+brew install libslirp
+make -f daynaport.mk
+make -f daynaport.mk test-daynaport
+open minivmac-daynaport.app
+```
+
+The network app dynamically links [libslirp](https://formulae.brew.sh/formula/libslirp)
+(4.9 or later). Install it separately on the Mac running the app. Copying the
+app alone to another Mac will not carry the library or its dependencies.
+For a custom installation, pass `SLIRP_PREFIX=/path/to/prefix` to make.
+The ordinary `make` build of `minivmac.app` needs no extra libraries.
+
+For System 6.0.8, install AppleTalk 58 and choose **SCSI/Link** in the
+DaynaPORT 7.5.3 installer (driver 1.2.5). The E/Z-A driver can also show an
+Ethernet icon but cannot drive this adapter. Install MacTCP in the System
+Folder and restart. Select Ethernet and configure MacTCP manually.
+
+| Setting | Value |
+| --- | --- |
+| Address | 10.0.2.15 |
+| Subnet mask | 255.255.255.0 |
+| Gateway | 10.0.2.2 |
+| Default DNS server | 10.0.2.3 (domain `.`) |
+
+Restart and try MacTCP Ping to 10.0.2.2. This checks the virtual gateway.
+Outbound IPv4 uses the host network, including reachable LAN services.
+There is no incoming port forwarding, AppleTalk bridging, or SCSI disk
+emulation. The gateway's host loopback mapping is disabled. The tests use
+a separate loopback-enabled executable for the UDP round trip.
+
+Thanks to the **BlueSCSI v2** project, especially Joshua Stein and Eric
+Helgeson, for [the DaynaPORT protocol reference](https://github.com/BlueSCSI/BlueSCSI-v2/blob/08d686ddbb7d5fb1a8db591dab8d0fec1d82c014/lib/SCSI2SD/src/firmware/network.c).
+The adapter was independently implemented for Mini vMac.
+
 ## Changelog
 
 ### 2025-11-05

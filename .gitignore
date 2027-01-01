@@ -6,6 +6,7 @@
 *.dSYM
 bld/
 minivmac.app/
+minivmac-daynaport.app/
 AppTemp/
 
 # Setup/build generated files
